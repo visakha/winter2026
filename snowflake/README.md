@@ -47,10 +47,17 @@ Totals: 78 tables, 1 view, 3 stored procedures.
 ## Notes
 
 - Every CREATE is preceded by an explicit `DROP TABLE/VIEW/PROCEDURE IF EXISTS`. Running a file against an
-  existing schema DROPS those objects: their data AND their grants are gone. Re-grant to the service account's
-  role after applying (run `tools/sf_priv_check.py` to see what is missing).
+  existing schema DROPS those objects: their data AND their grants are gone. Re-grant after applying with `012_grants.sql` (run `tools/sf_priv_check.py` to see what is missing).
 - Backup tables `BKP_*_20261225` are excluded on purpose.
 - Data in the mock is masked/synthetic only.
+
+## Grants: 012_grants.sql
+
+Run LAST, after 001-011, and again whenever a file is re-applied. Grants go to the service account's
+wrapping role `_DPMAS_EIM_MDM_ETL_SVC_AR` (Snowflake grants to roles, not users): USAGE on DPMAS, ALL on
+the 7 schemas, ALL on every table and view, USAGE on every procedure, plus FUTURE grants so tables
+re-created later are granted automatically. Run it as the schema-owning role or a role with MANAGE
+GRANTS (e.g. SECURITYADMIN); FUTURE grants need MANAGE GRANTS. Fill in the warehouse line.
 
 ## Privilege check: tools/sf_priv_check.py
 
