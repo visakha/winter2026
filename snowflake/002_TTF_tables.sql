@@ -1,10 +1,11 @@
 -- Snowflake DDL for the MDM schemas (live export from the mock 2026-12-31, database names removed).
 -- Timestamps TIMESTAMP_TZ(0) (whole seconds, America/Chicago defaults); calendar dates DATE.
--- WARNING: 'create or replace TABLE' drops existing data.
+-- WARNING: every object is DROPPED (DROP ... IF EXISTS) and recreated: existing data and grants are lost.
 SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
 USE DATABASE IDENTIFIER($TARGET_DB);
 USE SCHEMA TTF;
 
+DROP TABLE IF EXISTS CLIENTS;
 create or replace TABLE CLIENTS (
 	ID NUMBER(38,0),
 	CLIENTCODE VARCHAR(20),
@@ -25,6 +26,7 @@ create or replace TABLE CLIENTS (
 	DATASOURCE VARCHAR(4000)
 );
 
+DROP TABLE IF EXISTS DEMOGRAPHICS;
 create or replace TABLE DEMOGRAPHICS (
 	ID NUMBER(38,0),
 	YEAR NUMBER(38,0),
@@ -64,6 +66,7 @@ create or replace TABLE DEMOGRAPHICS (
 	PHONE VARCHAR(12)
 );
 
+DROP TABLE IF EXISTS FYCLIENTS;
 create or replace TABLE FYCLIENTS (
 	ID NUMBER(38,0),
 	FY NUMBER(38,0),
@@ -79,6 +82,7 @@ create or replace TABLE FYCLIENTS (
 	REFERENCEID NUMBER(38,0)
 );
 
+DROP TABLE IF EXISTS SUBMISSIONS;
 create or replace TABLE SUBMISSIONS (
 	ID NUMBER(38,0),
 	CONTRACTID NUMBER(38,0),

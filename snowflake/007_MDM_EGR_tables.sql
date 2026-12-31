@@ -1,10 +1,11 @@
 -- Snowflake DDL for the MDM schemas (live export from the mock 2026-12-31, database names removed).
 -- Timestamps TIMESTAMP_TZ(0) (whole seconds, America/Chicago defaults); calendar dates DATE.
--- WARNING: 'create or replace TABLE' drops existing data.
+-- WARNING: every object is DROPPED (DROP ... IF EXISTS) and recreated: existing data and grants are lost.
 SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
 USE DATABASE IDENTIFIER($TARGET_DB);
 USE SCHEMA MDM_EGR;
 
+DROP TABLE IF EXISTS ALTERNATE_ID;
 create or replace TABLE ALTERNATE_ID (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -21,6 +22,7 @@ create or replace TABLE ALTERNATE_ID (
 	constraint MDM_IGR_ALTERNATE_ID_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS ALTERNATE_ID_HIST;
 create or replace TABLE ALTERNATE_ID_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -38,6 +40,7 @@ create or replace TABLE ALTERNATE_ID_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS ALTERNATE_NAME;
 create or replace TABLE ALTERNATE_NAME (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -49,6 +52,7 @@ create or replace TABLE ALTERNATE_NAME (
 	constraint MDM_IGR_ALTERNATE_NAME_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS EMAIL;
 create or replace TABLE EMAIL (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -64,6 +68,7 @@ create or replace TABLE EMAIL (
 	constraint MDM_IGR_EMAIL_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS EMAIL_HIST;
 create or replace TABLE EMAIL_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -80,6 +85,7 @@ create or replace TABLE EMAIL_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS EVT_MEMBER;
 create or replace TABLE EVT_MEMBER (
 	EVENT_DOC_ID VARCHAR(100) COMMENT 'Business 360 Events source field _id',
 	HANDLER_DATA VARCHAR(16777216) COMMENT 'Business 360 Events source field handlerData: event JSON (v2 payload), parsed later by SP_EVT_LOAD',
@@ -89,6 +95,7 @@ create or replace TABLE EVT_MEMBER (
 )COMMENT='Raw Member business events (evt_member_delete) landed by tf_Evt_MDM_CDI_MBR, append only (2026-12-25)'
 ;
 
+DROP TABLE IF EXISTS MEMBER;
 create or replace TABLE MEMBER (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -122,6 +129,7 @@ create or replace TABLE MEMBER (
 	constraint MDM_IGR_MEMBER_PK primary key (SRC_SYSTEM, SRC_PKEY)
 );
 
+DROP TABLE IF EXISTS MEMBER_HIST;
 create or replace TABLE MEMBER_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -156,6 +164,7 @@ create or replace TABLE MEMBER_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS PHONE;
 create or replace TABLE PHONE (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -172,6 +181,7 @@ create or replace TABLE PHONE (
 	constraint MDM_IGR_PHONE_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS PHONE_HIST;
 create or replace TABLE PHONE_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -189,6 +199,7 @@ create or replace TABLE PHONE_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS SRC_ALTERNATE_ID;
 create or replace TABLE SRC_ALTERNATE_ID (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -205,6 +216,7 @@ create or replace TABLE SRC_ALTERNATE_ID (
 	constraint MDM_IGR_ALTERNATE_ID_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS SRC_ALTERNATE_ID_HIST;
 create or replace TABLE SRC_ALTERNATE_ID_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -222,6 +234,7 @@ create or replace TABLE SRC_ALTERNATE_ID_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS SRC_ALTERNATE_NAME;
 create or replace TABLE SRC_ALTERNATE_NAME (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -233,6 +246,7 @@ create or replace TABLE SRC_ALTERNATE_NAME (
 	constraint MDM_IGR_ALTERNATE_NAME_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS SRC_EMAIL;
 create or replace TABLE SRC_EMAIL (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -248,6 +262,7 @@ create or replace TABLE SRC_EMAIL (
 	constraint MDM_IGR_EMAIL_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS SRC_EMAIL_HIST;
 create or replace TABLE SRC_EMAIL_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -264,6 +279,7 @@ create or replace TABLE SRC_EMAIL_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS SRC_MEMBER;
 create or replace TABLE SRC_MEMBER (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -297,6 +313,7 @@ create or replace TABLE SRC_MEMBER (
 	constraint MDM_IGR_MEMBER_PK primary key (SRC_SYSTEM, SRC_PKEY)
 );
 
+DROP TABLE IF EXISTS SRC_MEMBER_HIST;
 create or replace TABLE SRC_MEMBER_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -331,6 +348,7 @@ create or replace TABLE SRC_MEMBER_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS SRC_PHONE;
 create or replace TABLE SRC_PHONE (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -347,6 +365,7 @@ create or replace TABLE SRC_PHONE (
 	constraint MDM_IGR_PHONE_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS SRC_PHONE_HIST;
 create or replace TABLE SRC_PHONE_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -364,6 +383,7 @@ create or replace TABLE SRC_PHONE_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS SRC_X_ADDRESS;
 create or replace TABLE SRC_X_ADDRESS (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -399,6 +419,7 @@ create or replace TABLE SRC_X_ADDRESS (
 	constraint MDM_IGR_X_ADDRESS_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS SRC_X_ADDRESS_HIST;
 create or replace TABLE SRC_X_ADDRESS_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),
@@ -435,6 +456,7 @@ create or replace TABLE SRC_X_ADDRESS_HIST (
 	EGR_CHANGE_TYP VARCHAR(20) COMMENT 'Not in BE: DELTA, DRIP_DOWN, CHILD_MOVED or MERGED_AWAY'
 );
 
+DROP TABLE IF EXISTS WRK_ALTERNATE_ID;
 create or replace TABLE WRK_ALTERNATE_ID (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -451,6 +473,7 @@ create or replace TABLE WRK_ALTERNATE_ID (
 	constraint MDM_IGR_ALTERNATE_ID_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS WRK_ALTERNATE_NAME;
 create or replace TABLE WRK_ALTERNATE_NAME (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -463,6 +486,7 @@ create or replace TABLE WRK_ALTERNATE_NAME (
 	constraint MDM_IGR_ALTERNATE_NAME_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS WRK_EMAIL;
 create or replace TABLE WRK_EMAIL (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -478,6 +502,7 @@ create or replace TABLE WRK_EMAIL (
 	constraint MDM_IGR_EMAIL_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS WRK_MEMBER;
 create or replace TABLE WRK_MEMBER (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -511,6 +536,7 @@ create or replace TABLE WRK_MEMBER (
 	constraint MDM_IGR_MEMBER_PK primary key (SRC_SYSTEM, SRC_PKEY)
 );
 
+DROP TABLE IF EXISTS WRK_PHONE;
 create or replace TABLE WRK_PHONE (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -527,6 +553,7 @@ create or replace TABLE WRK_PHONE (
 	constraint MDM_IGR_PHONE_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS WRK_X_ADDRESS;
 create or replace TABLE WRK_X_ADDRESS (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -562,6 +589,7 @@ create or replace TABLE WRK_X_ADDRESS (
 	constraint MDM_IGR_X_ADDRESS_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS X_ADDRESS;
 create or replace TABLE X_ADDRESS (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -597,6 +625,7 @@ create or replace TABLE X_ADDRESS (
 	constraint MDM_IGR_X_ADDRESS_PK primary key (SRC_SYSTEM, SRC_PKEY, ROW_PKEY)
 );
 
+DROP TABLE IF EXISTS X_ADDRESS_HIST;
 create or replace TABLE X_ADDRESS_HIST (
 	SRC_SYSTEM VARCHAR(255),
 	SRC_PKEY VARCHAR(255),

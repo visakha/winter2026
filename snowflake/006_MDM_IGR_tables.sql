@@ -1,10 +1,11 @@
 -- Snowflake DDL for the MDM schemas (live export from the mock 2026-12-31, database names removed).
 -- Timestamps TIMESTAMP_TZ(0) (whole seconds, America/Chicago defaults); calendar dates DATE.
--- WARNING: 'create or replace TABLE' drops existing data.
+-- WARNING: every object is DROPPED (DROP ... IF EXISTS) and recreated: existing data and grants are lost.
 SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
 USE DATABASE IDENTIFIER($TARGET_DB);
 USE SCHEMA MDM_IGR;
 
+DROP TABLE IF EXISTS ALTERNATE_ID;
 create or replace TABLE ALTERNATE_ID (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -21,6 +22,7 @@ create or replace TABLE ALTERNATE_ID (
 )COMMENT='Alternate Id group (alternate_id), ingress'
 ;
 
+DROP TABLE IF EXISTS ALTERNATE_NAME;
 create or replace TABLE ALTERNATE_NAME (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -33,6 +35,7 @@ create or replace TABLE ALTERNATE_NAME (
 )COMMENT='Alternate name group (alternate_name), ingress'
 ;
 
+DROP TABLE IF EXISTS EMAIL;
 create or replace TABLE EMAIL (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -48,6 +51,7 @@ create or replace TABLE EMAIL (
 )COMMENT='Email group (email), ingress'
 ;
 
+DROP TABLE IF EXISTS MEMBER;
 create or replace TABLE MEMBER (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -79,6 +83,7 @@ create or replace TABLE MEMBER (
 )COMMENT='Member root, ingress'
 ;
 
+DROP TABLE IF EXISTS PDQ_ALTERNATE_ID;
 create or replace TABLE PDQ_ALTERNATE_ID (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -95,6 +100,7 @@ create or replace TABLE PDQ_ALTERNATE_ID (
 )COMMENT='Pre Data Quality copy of ALTERNATE_ID: Alternate Id group (alternate_id), ingress'
 ;
 
+DROP TABLE IF EXISTS PDQ_ALTERNATE_NAME;
 create or replace TABLE PDQ_ALTERNATE_NAME (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -107,6 +113,7 @@ create or replace TABLE PDQ_ALTERNATE_NAME (
 )COMMENT='Pre Data Quality copy of ALTERNATE_NAME: Alternate name group (alternate_name), ingress'
 ;
 
+DROP TABLE IF EXISTS PDQ_EMAIL;
 create or replace TABLE PDQ_EMAIL (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -122,6 +129,7 @@ create or replace TABLE PDQ_EMAIL (
 )COMMENT='Pre Data Quality copy of EMAIL: Email group (email), ingress'
 ;
 
+DROP TABLE IF EXISTS PDQ_MEMBER;
 create or replace TABLE PDQ_MEMBER (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -153,6 +161,7 @@ create or replace TABLE PDQ_MEMBER (
 )COMMENT='Pre Data Quality copy of MEMBER: Member root, ingress'
 ;
 
+DROP TABLE IF EXISTS PDQ_PHONE;
 create or replace TABLE PDQ_PHONE (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -169,6 +178,7 @@ create or replace TABLE PDQ_PHONE (
 )COMMENT='Pre Data Quality copy of PHONE: Phone group (phone), ingress'
 ;
 
+DROP TABLE IF EXISTS PDQ_X_ADDRESS;
 create or replace TABLE PDQ_X_ADDRESS (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -204,6 +214,7 @@ create or replace TABLE PDQ_X_ADDRESS (
 )COMMENT='Pre Data Quality copy of X_ADDRESS: Address group (x_address), ingress'
 ;
 
+DROP TABLE IF EXISTS PHONE;
 create or replace TABLE PHONE (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',
@@ -220,6 +231,7 @@ create or replace TABLE PHONE (
 )COMMENT='Phone group (phone), ingress'
 ;
 
+DROP TABLE IF EXISTS X_ADDRESS;
 create or replace TABLE X_ADDRESS (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',
 	SRC_PKEY VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourcePKey of the source record',

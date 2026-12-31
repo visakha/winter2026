@@ -1,10 +1,11 @@
 -- Snowflake DDL for the MDM schemas (live export from the mock 2026-12-31, database names removed).
 -- Timestamps TIMESTAMP_TZ(0) (whole seconds, America/Chicago defaults); calendar dates DATE.
--- WARNING: 'create or replace TABLE' drops existing data.
+-- WARNING: every object is DROPPED (DROP ... IF EXISTS) and recreated: existing data and grants are lost.
 SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
 USE DATABASE IDENTIFIER($TARGET_DB);
 USE SCHEMA TKDS;
 
+DROP TABLE IF EXISTS TKDS_CASE;
 create or replace TABLE TKDS_CASE (
 	ID_CASE NUMBER(10,0),
 	ID_CHILD NUMBER(10,0),
@@ -34,6 +35,7 @@ create or replace TABLE TKDS_CASE (
 	ADJUSTED_GROSS_INCOME VARCHAR(20)
 );
 
+DROP TABLE IF EXISTS TKDS_CHILD;
 create or replace TABLE TKDS_CHILD (
 	ID_CHILD NUMBER(10,0),
 	CHILD_SSN VARCHAR(9),
@@ -60,6 +62,7 @@ create or replace TABLE TKDS_CHILD (
 	RACE_AN NUMBER(1,0)
 );
 
+DROP TABLE IF EXISTS TKDS_DISPOSITION;
 create or replace TABLE TKDS_DISPOSITION (
 	ID_DISPOSITION NUMBER(10,0),
 	ID_CASE NUMBER(10,0),
@@ -74,6 +77,7 @@ create or replace TABLE TKDS_DISPOSITION (
 	LOAD_DT TIMESTAMP_TZ(0)
 );
 
+DROP TABLE IF EXISTS TKDS_FAMILY;
 create or replace TABLE TKDS_FAMILY (
 	ID_FAMILY NUMBER(10,0),
 	ID_CHILD NUMBER(10,0),
@@ -93,6 +97,7 @@ create or replace TABLE TKDS_FAMILY (
 	CREATED_BY VARCHAR(30)
 );
 
+DROP TABLE IF EXISTS TKDS_FAMILY_ADDRESS;
 create or replace TABLE TKDS_FAMILY_ADDRESS (
 	ID_FAMILY_ADDRESS NUMBER(10,0),
 	ID_FAMILY NUMBER(10,0),
@@ -109,6 +114,7 @@ create or replace TABLE TKDS_FAMILY_ADDRESS (
 	CREATED_BY VARCHAR(30)
 );
 
+DROP TABLE IF EXISTS TKDS_FAMILY_PHONE;
 create or replace TABLE TKDS_FAMILY_PHONE (
 	ID_FAMILY_PHONE NUMBER(10,0),
 	ID_FAMILY NUMBER(10,0),
@@ -136,6 +142,7 @@ create or replace TABLE TKDS_FAMILY_PHONE (
 	PRIMARY_CONTACT_IND NUMBER(5,0)
 );
 
+DROP TABLE IF EXISTS TKDS_MEDICAID;
 create or replace TABLE TKDS_MEDICAID (
 	ID_MEDICAID NUMBER(10,0),
 	ID_CASE NUMBER(10,0),
@@ -152,6 +159,7 @@ create or replace TABLE TKDS_MEDICAID (
 	CONSENT_TO_BILL NUMBER(5,0)
 );
 
+DROP TABLE IF EXISTS TKDS_ST_CITY_CNTY_ZIP;
 create or replace TABLE TKDS_ST_CITY_CNTY_ZIP (
 	ID_ST_CITY_CNTY_ZIP NUMBER(10,0),
 	ID_STATE NUMBER(10,0),

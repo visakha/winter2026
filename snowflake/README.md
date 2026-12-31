@@ -46,6 +46,26 @@ Totals: 78 tables, 1 view, 3 stored procedures.
 
 ## Notes
 
-- `GET_DDL` writes `create or replace TABLE`. Running a file against an existing schema DROPS that table's data.
+- Every CREATE is preceded by an explicit `DROP TABLE/VIEW/PROCEDURE IF EXISTS`. Running a file against an
+  existing schema DROPS those objects: their data AND their grants are gone. Re-grant to the service account's
+  role after applying (run `tools/sf_priv_check.py` to see what is missing).
 - Backup tables `BKP_*_20261225` are excluded on purpose.
 - Data in the mock is masked/synthetic only.
+
+## Privilege check: tools/sf_priv_check.py
+
+Read-only check that a login (e.g. the common service account) can run the whole pipeline. Walks every
+role and database role granted to the user, compares against what each step needs (USAGE on DPMAS, the 7
+schemas and the 3 procedures; SELECT/INSERT/UPDATE/DELETE/TRUNCATE on the tables; CREATE TABLE on MDM_STG
+and MDM_EGR), runs SELECT COUNT(*) probes and creates+drops a TEMPORARY table in MDM_STG and MDM_EGR.
+Prints PASS / MISSING per item and writes everything to `sf_priv_check_<timestamp>.log`.
+
+```powershell
+pip install snowflake-connector-python
+$env:SF_ACCOUNT   = "<orgname-acctname>"
+$env:SF_USER      = "<service account>"
+$env:SF_WAREHOUSE = "<warehouse>"
+$env:SF_DATABASE  = "DPMAS"
+# key pair:  $env:SF_PRIVATE_KEY_FILE = "C:\path\key.p8"   (else it prompts for the password, never logged)
+python .\tools\sf_priv_check.py
+```

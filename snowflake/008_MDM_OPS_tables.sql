@@ -1,10 +1,11 @@
 -- Snowflake DDL for the MDM schemas (live export from the mock 2026-12-31, database names removed).
 -- Timestamps TIMESTAMP_TZ(0) (whole seconds, America/Chicago defaults); calendar dates DATE.
--- WARNING: 'create or replace TABLE' drops existing data.
+-- WARNING: every object is DROPPED (DROP ... IF EXISTS) and recreated: existing data and grants are lost.
 SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
 USE DATABASE IDENTIFIER($TARGET_DB);
 USE SCHEMA MDM_OPS;
 
+DROP TABLE IF EXISTS EVT_PROCESSED;
 create or replace TABLE EVT_PROCESSED (
 	EVENT_DOC_ID VARCHAR(100) NOT NULL COMMENT 'EVT_MEMBER.EVENT_DOC_ID (Business 360 Events _id)',
 	EVENT_MS NUMBER(38,0) COMMENT 'EVT_MEMBER.EVENT_TS, epoch milliseconds',
@@ -19,6 +20,7 @@ create or replace TABLE EVT_PROCESSED (
 )COMMENT='Business events already handled by SP_EVT_LOAD (R1, 2026-12-25). Rows are never deleted.'
 ;
 
+DROP TABLE IF EXISTS UI_ACTION_LOG;
 create or replace TABLE UI_ACTION_LOG (
 	ACTION_ID VARCHAR(36) NOT NULL,
 	ACTION_TYPE VARCHAR(16) NOT NULL,
