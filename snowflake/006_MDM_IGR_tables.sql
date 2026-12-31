@@ -1,6 +1,9 @@
--- Live DDL exported from Snowflake MDM_MOCK_DEV on 2026-12-31. Timestamps TIMESTAMP_TZ(0) (whole seconds,
--- America/Chicago defaults); calendar dates DATE. WARNING: 'create or replace TABLE' drops existing data.
-USE SCHEMA MDM_MOCK_DEV.MDM_IGR;
+-- Snowflake DDL for the MDM schemas (live export from the mock 2026-12-31, database names removed).
+-- Timestamps TIMESTAMP_TZ(0) (whole seconds, America/Chicago defaults); calendar dates DATE.
+-- WARNING: 'create or replace TABLE' drops existing data.
+SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
+USE DATABASE IDENTIFIER($TARGET_DB);
+USE SCHEMA MDM_IGR;
 
 create or replace TABLE ALTERNATE_ID (
 	SRC_SYSTEM VARCHAR(255) NOT NULL COMMENT 'Not in BE: B360 sourceSystem internal ID (ttf, eci)',

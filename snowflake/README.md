@@ -1,7 +1,23 @@
-# Snowflake DDL - MDM_MOCK_DEV (live export 2026-12-31)
+# Snowflake DDL - MDM schemas (live export 2026-12-31)
 
-Snowflake only. Exported straight from the live mock database `MDM_MOCK_DEV` with `GET_DDL`
-on 2026-12-31 after the timestamp and date clean-up. Run the files in sequence-number order.
+Snowflake only. Exported from the live mock database with `GET_DDL` on 2026-12-31 after the timestamp
+and date clean-up, with every database name removed. Run the files in sequence-number order.
+
+## Target database
+
+Every file starts with the same two lines:
+
+```sql
+SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
+USE DATABASE IDENTIFIER($TARGET_DB);
+```
+
+Nothing else names a database. Tables, the view and the procedures use `SCHEMA.TABLE` only.
+
+The three procedures are `EXECUTE AS CALLER`, so their unqualified names resolve to the CALLER's
+session database. Call them from a session whose database is DPMAS (the IDMC connection, Ops UI and
+BDD harness all set it), for example `USE DATABASE DPMAS; CALL MDM_EGR.SP_EGR_LOAD('ttf');`.
+With no session database they fail; they never touch another database by accident.
 
 | File | Contents |
 |------|----------|
