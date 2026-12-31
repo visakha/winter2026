@@ -14,7 +14,7 @@ USE DATABASE IDENTIFIER($TARGET_DB);
 
 Nothing else names a database. Tables, the view and the procedures use `SCHEMA.TABLE` only.
 
-The three procedures are `EXECUTE AS CALLER`, so their unqualified names resolve to the CALLER's
+The four procedures are `EXECUTE AS CALLER`, so their unqualified names resolve to the CALLER's
 session database. Call them from a session whose database is DPMAS (the IDMC connection, Ops UI and
 BDD harness all set it), for example `USE DATABASE DPMAS; CALL MDM_EGR.SP_EGR_LOAD('ttf');`.
 With no session database they fail; they never touch another database by accident.
@@ -30,10 +30,27 @@ With no session database they fail; they never touch another database by acciden
 | 007_MDM_EGR_tables.sql | Egress snapshots, *_HIST, WRK_* deltas, EVT_MEMBER (29) |
 | 008_MDM_OPS_tables.sql | EVT_PROCESSED, UI_ACTION_LOG (2) |
 | 009_MDM_EGR_views.sql | MEMBER_XREF (1) |
-| 010_MDM_STG_procedures.sql | SP_STG_MDM_MBR_TTF() |
+| 010_MDM_STG_procedures.sql | SP_STG_MDM_MBR_TTF() (writes MDM_IGR.PDQ_*), SP_STG_MDM_MBR_TTF_APPLY_DQ() (copies PDQ_* to MDM_IGR.*) |
 | 011_MDM_EGR_procedures.sql | SP_EGR_LOAD(VARCHAR), SP_EVT_LOAD() |
 
-Totals: 78 tables, 1 view, 3 stored procedures.
+Totals: 78 tables, 1 view, 4 stored procedures.
+
+## TTF chain and the PDQ_* tables (2026-12-31)
+
+```
+landing (IDMC tf_Ldg_MDM_CDI_TTF)        -> MDM_LDG.LDG_TTF_*
+CALL MDM_STG.SP_STG_MDM_MBR_TTF();        -> MDM_IGR.PDQ_MEMBER / PDQ_ALTERNATE_ID / PDQ_PHONE
+CALL MDM_STG.SP_STG_MDM_MBR_TTF_APPLY_DQ(); -> MDM_IGR.MEMBER / ALTERNATE_ID / PHONE (+ X_ADDRESS, EMAIL, ALTERNATE_NAME)
+ingress job jb_Igr_MDM_MBR_TTF            -> Business 360
+```
+
+Staging no longer writes the ingress tables. The Data Quality mappings (IDMC CDI jobs, not built yet) will
+read `PDQ_*`, apply DQ rules and filters, and write the ingress tables. Until they exist, `SP_STG_MDM_MBR_TTF_APPLY_DQ()`
+copies the ttf rows across unchanged (delete ttf rows, insert from `PDQ_*`, one transaction). It leaves the
+`PDQ_*` rows in place; the next staging run clears them. TTF only: each source gets its own APPLY_DQ.
+
+Office: re-run `010_MDM_STG_procedures.sql`, then `012_grants.sql` (the DROP removes the procedure grants;
+012 grants USAGE on ALL procedures in MDM_STG, which covers the new one).
 
 ## Type rules
 
