@@ -3,7 +3,9 @@
 -- WARNING: every object is DROPPED (DROP ... IF EXISTS) and recreated: existing data and grants are lost.
 SET TARGET_DB = 'DPMAS';  -- the only line to change (Muse mock = MDM_MOCK_DEV)
 USE DATABASE IDENTIFIER($TARGET_DB);
-USE SCHEMA TKDS;
+-- CAUTION: if MDM_MOCK_DATA already holds the office's TKDS (ECI) mock tables with data, SKIP this file:
+--          the DROPs below would delete them. Run it only to create them fresh.
+USE SCHEMA MDM_MOCK_DATA;
 
 DROP TABLE IF EXISTS TKDS_CASE;
 create or replace TABLE TKDS_CASE (

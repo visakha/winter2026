@@ -21,9 +21,9 @@ With no session database they fail; they never touch another database by acciden
 
 | File | Contents |
 |------|----------|
-| 001_create_schemas.sql | CREATE SCHEMA IF NOT EXISTS for the 7 schemas |
-| 002_TTF_tables.sql | TTF source tables (4) |
-| 003_TKDS_tables.sql | TKDS (ECI) source tables (8) |
+| 001_create_schemas.sql | CREATE SCHEMA IF NOT EXISTS for the 6 schemas |
+| 002_MDM_MOCK_DATA_TTF_tables.sql | TTF source tables (4) |
+| 003_MDM_MOCK_DATA_TKDS_tables.sql | TKDS (ECI) source tables (8) |
 | 004_MDM_LDG_tables.sql | Landing tables, all sources (12) |
 | 005_MDM_STG_tables.sql | Staging tables, all sources (11) |
 | 006_MDM_IGR_tables.sql | Ingress tables (6) and PDQ_* pre data quality copies (6) |
@@ -55,14 +55,14 @@ Totals: 78 tables, 1 view, 3 stored procedures.
 
 Run LAST, after 001-011, and again whenever a file is re-applied. Grants go to the service account's
 wrapping role `_DPMAS_EIM_MDM_ETL_SVC_AR` (Snowflake grants to roles, not users): USAGE on DPMAS, ALL on
-the 7 schemas, ALL on every table and view, USAGE on every procedure, plus FUTURE grants so tables
+the 6 schemas, ALL on every table and view, USAGE on every procedure, plus FUTURE grants so tables
 re-created later are granted automatically. Run it as the schema-owning role or a role with MANAGE
 GRANTS (e.g. SECURITYADMIN); FUTURE grants need MANAGE GRANTS. Fill in the warehouse line.
 
 ## Privilege check: tools/sf_priv_check.py
 
 Read-only check that a login (e.g. the common service account) can run the whole pipeline. Walks every
-role and database role granted to the user, compares against what each step needs (USAGE on DPMAS, the 7
+role and database role granted to the user, compares against what each step needs (USAGE on DPMAS, the 6
 schemas and the 3 procedures; SELECT/INSERT/UPDATE/DELETE/TRUNCATE on the tables; CREATE TABLE on MDM_STG
 and MDM_EGR), runs SELECT COUNT(*) probes and creates+drops a TEMPORARY table in MDM_STG and MDM_EGR.
 Prints PASS / MISSING per item and writes everything to `sf_priv_check_<timestamp>.log`.
@@ -76,3 +76,9 @@ $env:SF_DATABASE  = "DPMAS"
 # key pair:  $env:SF_PRIVATE_KEY_FILE = "C:\path\key.p8"   (else it prompts for the password, never logged)
 python .\tools\sf_priv_check.py
 ```
+
+## Source schema
+
+In DPMAS the TTF and TKDS (ECI) mock source tables live in ONE schema, `MDM_MOCK_DATA` (Muse's mock keeps them in
+schemas `TTF` and `TKDS`). Files 002/003 create them there; skip them if the office already loaded those tables.
+The checker reads `SF_SOURCE_SCHEMA` (default `MDM_MOCK_DATA`).

@@ -18,6 +18,7 @@ Settings come from environment variables (PowerShell:  $env:SF_USER = "MY_SVC"):
   SF_ACCOUNT        account identifier, e.g. ORGNAME-ACCTNAME        (required)
   SF_USER           login to test, e.g. the service account            (required)
   SF_DATABASE       default DPMAS
+  SF_SOURCE_SCHEMA  schema holding the TTF/TKDS mock source tables, default MDM_MOCK_DATA
   SF_WAREHOUSE      warehouse to use                                   (recommended)
   SF_ROLE           role to start the session with; omit = user's default role
   Authentication, pick ONE:
@@ -39,14 +40,14 @@ try:
 except ImportError:
     sys.exit("snowflake-connector-python is not installed. Run:  pip install snowflake-connector-python")
 
-SCHEMAS = ["TTF", "TKDS", "MDM_LDG", "MDM_STG", "MDM_IGR", "MDM_EGR", "MDM_OPS"]
+SRC = os.environ.get("SF_SOURCE_SCHEMA", "MDM_MOCK_DATA")  # mock source tables (TTF + TKDS)
+SCHEMAS = [SRC, "MDM_LDG", "MDM_STG", "MDM_IGR", "MDM_EGR", "MDM_OPS"]
 PROCS = ["MDM_STG.SP_STG_MDM_MBR_TTF", "MDM_EGR.SP_EGR_LOAD", "MDM_EGR.SP_EVT_LOAD"]
 TABLE_DML = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"]
 # schema -> what the pipeline needs there (table privileges, plus CREATE TABLE where procs create work tables)
 NEEDS = {
-    "TTF":     {"table": ["SELECT", "INSERT", "DELETE"], "create": False,
-                "why": "landing reads it; Ops UI seed deletes+inserts mock rows"},
-    "TKDS":    {"table": ["SELECT"], "create": False, "why": "ECI landing source (read only)"},
+    SRC:       {"table": ["SELECT", "INSERT", "DELETE"], "create": False,
+                "why": "landing reads TTF/TKDS mock tables; Ops UI seed deletes+inserts mock rows"},
     "MDM_LDG": {"table": TABLE_DML, "create": False, "why": "landing truncate+insert; staging proc reads"},
     "MDM_STG": {"table": TABLE_DML, "create": True,
                 "why": "SP_STG_MDM_MBR_TTF does CREATE OR REPLACE of WRK_MBR_TTF_* here"},
@@ -56,7 +57,7 @@ NEEDS = {
     "MDM_OPS": {"table": ["SELECT", "INSERT", "UPDATE", "DELETE"], "create": False,
                 "why": "SP_EVT_LOAD writes EVT_PROCESSED; Ops UI writes UI_ACTION_LOG"},
 }
-PROBE_TABLES = ["TTF.DEMOGRAPHICS", "MDM_LDG.LDG_TTF_DEMOGRAPHICS", "MDM_STG.WRK_MBR_TTF_ACTION",
+PROBE_TABLES = [f"{SRC}.DEMOGRAPHICS", "MDM_LDG.LDG_TTF_DEMOGRAPHICS", "MDM_STG.WRK_MBR_TTF_ACTION",
                 "MDM_IGR.MEMBER", "MDM_EGR.SRC_MEMBER", "MDM_EGR.WRK_MEMBER", "MDM_OPS.EVT_PROCESSED"]
 
 STAMP = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
